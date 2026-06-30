@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@src/*": ["./src/*"],
+      "@bridge/*": ["./src/bridge/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@example/*": ["./src/example/*"],
+      "@theme/*": ["./src/theme/*"]
+    }
+  }
+}
