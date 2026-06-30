@@ -84,7 +84,7 @@ export function installMockBridge(): void {
     resolveConfirmAlert: () => {},
 
     requestComposeEmail: (config) => {
-      attempt(() => console.log("[mock bridge] composeEmail", config), undefined);
+      attempt(() => console.log("[mock bridge] composeEmail"), undefined);
       later(() => bridge.resolveComposeEmail());
     },
     resolveComposeEmail: () => {},
@@ -96,7 +96,7 @@ export function installMockBridge(): void {
     resolveQrCode: () => {},
 
     requestOpenUrl: (config) => {
-      attempt(() => console.log("[mock bridge] openUrl", config.url), undefined);
+      attempt(() => console.log("[mock bridge] openUrl"), undefined);
     },
 
     requestKeyboardWillShow: () => {},

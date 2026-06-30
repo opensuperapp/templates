@@ -19,15 +19,15 @@ import { Button, Stack, TextField } from "@wso2/oxygen-ui";
 import { Plus } from "@wso2/oxygen-ui-icons-react";
 
 interface NoteComposerProps {
-  onAdd: (title: string, body: string) => void;
+  onAdd: (title: string, body: string) => Promise<void>;
 }
 
 export function NoteComposer({ onAdd }: NoteComposerProps) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
 
-  function submit() {
-    onAdd(title, body);
+  async function submit() {
+    await onAdd(title, body);
     setTitle("");
     setBody("");
   }

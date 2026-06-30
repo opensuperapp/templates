@@ -37,11 +37,21 @@ export default function App({ children }: { children?: React.ReactNode }) {
       return;
     }
     let active = true;
+    const timeoutId = setTimeout(() => {
+      if (active) setGate({ status: "error" });
+    }, 10_000);
     getToken()
-      .then(() => active && setGate({ status: "ready" }))
-      .catch(() => active && setGate({ status: "error" }));
+      .then(() => {
+        clearTimeout(timeoutId);
+        if (active) setGate({ status: "ready" });
+      })
+      .catch(() => {
+        clearTimeout(timeoutId);
+        if (active) setGate({ status: "error" });
+      });
     return () => {
       active = false;
+      clearTimeout(timeoutId);
     };
   }, []);
 

@@ -83,7 +83,13 @@ export function NoteItem({ note, onDelete, onUpdate }: NoteItemProps) {
   return (
     <ListItem disablePadding>
       <Box sx={{ display: "flex", alignItems: "flex-start", width: "100%", px: 2, py: 1 }}>
-        <Box sx={{ flex: 1, minWidth: 0, cursor: "pointer" }} onClick={startEdit}>
+        <Box
+          role="button"
+          tabIndex={0}
+          sx={{ flex: 1, minWidth: 0, cursor: "pointer" }}
+          onClick={startEdit}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && startEdit()}
+        >
           <Typography variant="subtitle1">{note.title}</Typography>
           <Typography variant="body2">{note.body}</Typography>
           <Typography variant="caption" color="text.secondary">

@@ -39,8 +39,9 @@ export function PersonalNotesApp() {
   }, []);
 
   async function handleAdd(title: string, body: string) {
-    setNotes(await addNote(title, body));
-    scrollRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
+    const updated = await addNote(title, body);
+    setNotes(updated);
+    scrollRef.current?.scrollTo?.({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }
 
   async function handleDelete(id: string) {

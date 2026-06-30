@@ -13,7 +13,7 @@
 // KIND, either express or implied.  See the License for the
 // specific language governing permissions and limitations
 // under the License.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { IconButton, InputAdornment, Stack, TextField, Typography } from "@wso2/oxygen-ui";
 import { Eye, EyeOff, Lock } from "@wso2/oxygen-ui-icons-react";
@@ -23,9 +23,18 @@ import { loadSecret, saveSecret } from "../notes";
 export function SecretNote() {
   const [secret, setSecret] = useState("");
   const [revealed, setRevealed] = useState(false);
+  const pristine = useRef(true);
 
   useEffect(() => {
-    loadSecret().then(setSecret);
+    let active = true;
+    loadSecret().then((value) => {
+      if (active && pristine.current) {
+        setSecret(value);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -39,7 +48,10 @@ export function SecretNote() {
         value={secret}
         multiline
         minRows={3}
-        onChange={(e) => setSecret(e.target.value)}
+        onChange={(e) => {
+          pristine.current = false;
+          setSecret(e.target.value);
+        }}
         onBlur={() => saveSecret(secret)}
         slotProps={{
           input: {

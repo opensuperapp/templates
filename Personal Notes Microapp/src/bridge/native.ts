@@ -20,72 +20,107 @@ import type { ConfirmAlertAction, ConfirmAlertConfig, EmailConfig } from "./type
 // base64-encoded them for its host; that transform would belong here if a host
 // ever requires it. Kept transparent on purpose.
 
+// Each bridge topic has one shared resolve/reject slot on the bridge object.
+// Concurrent calls to the same topic would overwrite that slot, causing the
+// earlier promise to hang or resolve with the wrong response. Serialising per
+// topic ensures at most one request is in-flight at a time per slot.
+function makeSerializer() {
+  let last: Promise<unknown> = Promise.resolve();
+  return function serialise<T>(task: () => Promise<T>): Promise<T> {
+    const p = last.then(task, task);
+    last = p.catch(() => {});
+    return p;
+  };
+}
+
+const serGetLocalData = makeSerializer();
+const serSaveLocalData = makeSerializer();
+const serSecureStoreGet = makeSerializer();
+const serSecureStoreSet = makeSerializer();
+const serConfirmAlert = makeSerializer();
+const serComposeEmail = makeSerializer();
+const serScanQr = makeSerializer();
+
 export function getLocalData(key: string): Promise<string | null> {
-  return new Promise<string | null>((resolve, reject) =>
-    withBridge((bridge) => {
-      bridge.resolveGetLocalData = (data) => resolve(data.value ?? null);
-      bridge.rejectGetLocalData = (error) => reject(new Error(error));
-      bridge.requestGetLocalData(key);
-    }),
+  return serGetLocalData(() =>
+    new Promise<string | null>((resolve, reject) =>
+      withBridge((bridge) => {
+        bridge.resolveGetLocalData = (data) => resolve(data.value ?? null);
+        bridge.rejectGetLocalData = (error) => reject(new Error(error));
+        bridge.requestGetLocalData(key);
+      }),
+    ),
   );
 }
 
 export function saveLocalData(key: string, value: string): Promise<void> {
-  return new Promise<void>((resolve, reject) =>
-    withBridge((bridge) => {
-      bridge.resolveSaveLocalData = () => resolve();
-      bridge.rejectSaveLocalData = (error) => reject(new Error(error));
-      bridge.requestSaveLocalData(key, value);
-    }),
+  return serSaveLocalData(() =>
+    new Promise<void>((resolve, reject) =>
+      withBridge((bridge) => {
+        bridge.resolveSaveLocalData = () => resolve();
+        bridge.rejectSaveLocalData = (error) => reject(new Error(error));
+        bridge.requestSaveLocalData(key, value);
+      }),
+    ),
   );
 }
 
 export function secureStoreSet(key: string, value: string): Promise<void> {
-  return new Promise<void>((resolve, reject) =>
-    withBridge((bridge) => {
-      bridge.resolveSecureStorePersistence = () => resolve();
-      bridge.rejectSecureStorePersistence = (error) => reject(new Error(error));
-      bridge.requestSecureStorePersistence(key, value);
-    }),
+  return serSecureStoreSet(() =>
+    new Promise<void>((resolve, reject) =>
+      withBridge((bridge) => {
+        bridge.resolveSecureStorePersistence = () => resolve();
+        bridge.rejectSecureStorePersistence = (error) => reject(new Error(error));
+        bridge.requestSecureStorePersistence(key, value);
+      }),
+    ),
   );
 }
 
 export function secureStoreGet(key: string): Promise<string | null> {
-  return new Promise<string | null>((resolve, reject) =>
-    withBridge((bridge) => {
-      bridge.resolveSecureStoreRetrieval = (data) => resolve(data.value ?? null);
-      bridge.rejectSecureStoreRetrieval = (error) => reject(new Error(error));
-      bridge.requestSecureStoreRetrieval(key);
-    }),
+  return serSecureStoreGet(() =>
+    new Promise<string | null>((resolve, reject) =>
+      withBridge((bridge) => {
+        bridge.resolveSecureStoreRetrieval = (data) => resolve(data.value ?? null);
+        bridge.rejectSecureStoreRetrieval = (error) => reject(new Error(error));
+        bridge.requestSecureStoreRetrieval(key);
+      }),
+    ),
   );
 }
 
 export function confirmAlert(config: ConfirmAlertConfig): Promise<ConfirmAlertAction> {
-  return new Promise<ConfirmAlertAction>((resolve) =>
-    withBridge((bridge) => {
-      bridge.resolveConfirmAlert = resolve;
-      bridge.requestConfirmAlert(config.title, config.message, config.confirmButtonText, config.cancelButtonText);
-    }),
+  return serConfirmAlert(() =>
+    new Promise<ConfirmAlertAction>((resolve) =>
+      withBridge((bridge) => {
+        bridge.resolveConfirmAlert = resolve;
+        bridge.requestConfirmAlert(config.title, config.message, config.confirmButtonText, config.cancelButtonText);
+      }),
+    ),
   );
 }
 
 export function composeEmail(config: EmailConfig): Promise<void> {
-  return new Promise<void>((resolve, reject) =>
-    withBridge((bridge) => {
-      bridge.resolveComposeEmail = () => resolve();
-      bridge.rejectComposeEmail = (error) => reject(new Error(error));
-      bridge.requestComposeEmail(config);
-    }),
+  return serComposeEmail(() =>
+    new Promise<void>((resolve, reject) =>
+      withBridge((bridge) => {
+        bridge.resolveComposeEmail = () => resolve();
+        bridge.rejectComposeEmail = (error) => reject(new Error(error));
+        bridge.requestComposeEmail(config);
+      }),
+    ),
   );
 }
 
 export function scanQr(): Promise<string> {
-  return new Promise<string>((resolve, reject) =>
-    withBridge((bridge) => {
-      bridge.resolveQrCode = resolve;
-      bridge.rejectQr = (error) => reject(new Error(error));
-      bridge.requestQr();
-    }),
+  return serScanQr(() =>
+    new Promise<string>((resolve, reject) =>
+      withBridge((bridge) => {
+        bridge.resolveQrCode = resolve;
+        bridge.rejectQr = (error) => reject(new Error(error));
+        bridge.requestQr();
+      }),
+    ),
   );
 }
 

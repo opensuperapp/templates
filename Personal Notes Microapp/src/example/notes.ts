@@ -30,7 +30,12 @@ export interface Note {
 
 export async function loadNotes(): Promise<Note[]> {
   const raw = await getLocalData(NOTES_KEY);
-  return raw === null ? [] : (JSON.parse(raw) as Note[]);
+  if (raw === null) return [];
+  try {
+    return JSON.parse(raw) as Note[];
+  } catch {
+    return [];
+  }
 }
 
 export function saveNotes(notes: Note[]): Promise<void> {

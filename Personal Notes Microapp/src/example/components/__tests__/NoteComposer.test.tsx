@@ -21,7 +21,7 @@ import { NoteComposer } from "../NoteComposer";
 
 describe("NoteComposer", () => {
   it("disables Add until both title and body are entered", async () => {
-    render(<NoteComposer onAdd={vi.fn()} />);
+    render(<NoteComposer onAdd={vi.fn().mockResolvedValue(undefined)} />);
 
     const add = screen.getByRole("button", { name: /add note/i });
     expect(add).toBeDisabled();
@@ -35,7 +35,7 @@ describe("NoteComposer", () => {
   });
 
   it("passes the entered title and body to onAdd", async () => {
-    const onAdd = vi.fn();
+    const onAdd = vi.fn().mockResolvedValue(undefined);
     render(<NoteComposer onAdd={onAdd} />);
 
     const user = userEvent.setup();

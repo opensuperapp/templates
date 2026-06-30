@@ -5,7 +5,7 @@ A micro-app that lets users write, edit, and delete plain notes, plus keep one e
 # Screenshots
 | Basic Notes | Secret Notes | Note Deletion |
 |---|---|---|
-| <img src="./docs/storing_local_data.png" > | <img src="./docs/storing_secrets.png" > | <img src="./docs/delete_alert.png" > |
+| <img src="./docs/storing_local_data.png" alt="Basic Notes screen showing local note storage"> | <img src="./docs/storing_secrets.png" alt="Secret Notes screen showing secure note storage"> | <img src="./docs/delete_alert.png" alt="Note deletion confirmation alert"> |
 
 ## What it does
 
